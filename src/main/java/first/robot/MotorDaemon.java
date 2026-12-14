@@ -6,6 +6,10 @@ import java.util.Set;
 import java.util.function.DoubleSupplier;
 import org.wpilib.command3.Coroutine;
 import org.wpilib.command3.Mechanism;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.system.Filesystem;
 import first.robot.constants.SimulationConstants;
 import first.robot.Packets;
@@ -14,6 +18,7 @@ import yams.commands3.config.SmartMotorControllerConfig;
 import yams.commands3.config.SwerveDriveConfig;
 import yams.commands3.swerve.SwerveDrive;
 import yams.commands3.swerve.SwerveInputStream;
+import yams.core.telemetry.enums.TelemetryVerbosity;
 
 public class MotorDaemon implements CommandFactory {
   /**
@@ -36,9 +41,6 @@ public class MotorDaemon implements CommandFactory {
 
     void execute(SwerveDrive sDrive, SwerveDriveConfig sDriveConfig);
   }
-
-  public final Packet PERIODIC_PACKET = new Packets.Periodic();
-  public final Packet ITERATE_PACKET = new Packets.Iterate();
 
   /**
    * ServeMotor
@@ -67,9 +69,14 @@ public class MotorDaemon implements CommandFactory {
 
   public MotorDaemon(Mechanism m, String configPath) {
     mechanism = m;
+    swerveConfig = new SwerveDriveConfig()
+      .withStartingPose(new Pose2d(3, 3, Rotation2d.ZERO))
+      .withMechanism(m)
+      .withTranslationController(new PIDController(4, 4, 0))
+      .withRotationController(new PIDController(3, 0, 9))
+      .withTelemetry("swerve", TelemetryVerbosity.HIGH);
     motorConfig = new SmartMotorControllerConfig(mechanism).withSimulationPeriod(SimulationConstants.SIMULATION_PERIOD);
     serveRequests = new ServeMotor();
-    swerveConfig = new SwerveDriveConfig().withMechanism(mechanism);
     yagslDrive = SwerveParser.createSwerveDrive(new File(Filesystem.getDeployDirectory(), configPath), swerveConfig, motorConfig);
   }
 
@@ -96,11 +103,11 @@ public class MotorDaemon implements CommandFactory {
 
   // these have to be so specifically scoped because Notifier requires a function which accepts no arguments
   public void periodic() {
-    handlePacket(PERIODIC_PACKET);
+    handlePacket(new Packets.Periodic());
   }
 
   public void iterate() {
-    handlePacket(ITERATE_PACKET);
+    handlePacket(new Packets.Iterate());
   }
 
   public SwerveInputStream getInputStream(DoubleSupplier x, DoubleSupplier y) {

@@ -39,7 +39,9 @@ public class Robot extends OpModeRobot {
   public Robot() {
     DataLogManager.start();
     DriverStation.startDataLog(DataLogManager.getLog());
-    Scheduler.getDefault().schedule(swerveMechanism.getDefaultCommand());
+    Scheduler.getDefault().addPeriodic(() -> {
+      swerveMechanism.motorDaemon.periodic();
+    });
   }
 
   @Override
@@ -47,7 +49,6 @@ public class Robot extends OpModeRobot {
     simulationTweakable = new SimulationTweakable();
     simulationNotifier.startPeriodic(SimulationConstants.SIMULATION_PERIOD.in(Seconds));
     simulationNotifier.setName("Swerve Simulation");
-
     BatterySim.replaceSOCInterpolation(simulationTweakable.wornBatteryCurve);
     BatterySim.enableDischarge(SimulationConstants.BATTERY_CAPACITY_AH, SimulationConstants.BATTERY_NOMVOLT, SimulationConstants.BATTERY_NOMRES);
   }
@@ -59,6 +60,5 @@ public class Robot extends OpModeRobot {
   public void robotPeriodic() {
     Scheduler.getDefault().run();
     Epilogue.update(this);
-    swerveMechanism.motorDaemon.serveRequests.acceptRequest(swerveMechanism.motorDaemon.PERIODIC_PACKET);
   }
 }

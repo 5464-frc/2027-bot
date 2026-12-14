@@ -11,5 +11,5 @@ public final class SimulationConstants {
   public final static double BATTERY_CAPACITY_AH = 18;
   public final static Voltage BATTERY_NOMVOLT = Volts.of(11);
   public final static Resistance BATTERY_NOMRES = MilliOhms.of(20);
-  public final static Time SIMULATION_PERIOD = Milliseconds.of(0);
+  public final static Time SIMULATION_PERIOD = Milliseconds.of(1);
 }
