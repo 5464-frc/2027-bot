@@ -37,7 +37,7 @@ public class TeleopX extends PeriodicOpMode implements CommandFactory {
 
       @Override
       public void run(Coroutine coroutine) {
-        robot.swerveMechanism.motorDaemon.handlePacket(new Packets.Zero());
+        robot.swerveMechanism.motorDaemon.handlePacket(new Packets.Swerve.Zero());
       }
 
       @Override
@@ -48,15 +48,21 @@ public class TeleopX extends PeriodicOpMode implements CommandFactory {
     this.robot = robot;
   }
 
+  /**
+   * @return String
+   */
   @Override
   public String commandName() {
     return "Drive Angular Velocity";
   }
 
+  /**
+   * @param coroutine
+   */
   @Override
   public void commandRun(Coroutine coroutine) {
     while (true) {
-      robot.swerveMechanism.motorDaemon.handlePacket(new Packets.Drive(driveStream.get()));
+      robot.swerveMechanism.motorDaemon.handlePacket(new Packets.Swerve.Drive(driveStream.get()));
       coroutine.yield();
     }
   }
