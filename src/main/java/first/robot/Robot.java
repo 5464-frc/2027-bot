@@ -10,13 +10,13 @@ import org.wpilib.driverstation.DriverStation;
 import org.wpilib.epilogue.Epilogue;
 import org.wpilib.epilogue.Logged;
 import org.wpilib.framework.OpModeRobot;
+import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.system.DataLogManager;
 import org.wpilib.system.Notifier;
 import first.robot.constants.SimulationConstants;
 import first.robot.mechanisms.SwerveMechanism;
 import first.robot.tweakable.InputTweakable;
 import first.robot.tweakable.SimulationTweakable;
-import first.robot.tweakable.InputTweakable;
 import yams.core.motorcontrollers.simulation.BatterySim;
 
 @Logged
@@ -39,6 +39,7 @@ public class Robot extends OpModeRobot {
   public Robot() {
     DataLogManager.start();
     DriverStation.startDataLog(DataLogManager.getLog());
+
     Scheduler.getDefault().addPeriodic(() -> {
       swerveMechanism.motorDaemon.periodic();
     });
@@ -47,10 +48,10 @@ public class Robot extends OpModeRobot {
   @Override
   public void simulationInit() {
     simulationTweakable = new SimulationTweakable();
-    simulationNotifier.startPeriodic(SimulationConstants.SIMULATION_PERIOD.in(Seconds));
-    simulationNotifier.setName("Swerve Simulation");
     BatterySim.replaceSOCInterpolation(simulationTweakable.wornBatteryCurve);
     BatterySim.enableDischarge(SimulationConstants.BATTERY_CAPACITY_AH, SimulationConstants.BATTERY_NOMVOLT, SimulationConstants.BATTERY_NOMRES);
+    simulationNotifier.startPeriodic(SimulationConstants.SIMULATION_PERIOD.in(Seconds));
+    simulationNotifier.setName("Swerve Simulation");
   }
 
   /**
