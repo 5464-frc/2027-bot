@@ -1,5 +1,7 @@
 # proto-2027
 prototyping codebase for the 2026-2027 season for FIRST Robotics team 5464
+# important
+current work is on the proto bot, and therefor exclusively branches prefixed with `proto/`
 ## keynotes
 - originates from the 1.0 branch of the [2027 template](https://github.com/5464-frc/proto-2027)
 - [CommandV3](https://docs.wpilib.org/en/latest/docs/software/commandbased/commands-v3/index.html) OpModeRobot
