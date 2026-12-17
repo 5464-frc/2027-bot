@@ -5,12 +5,10 @@ package first.robot;
 
 import static org.wpilib.units.Units.Seconds;
 import org.wpilib.command3.Scheduler;
-import org.wpilib.command3.Trigger;
 import org.wpilib.driverstation.DriverStation;
 import org.wpilib.epilogue.Epilogue;
 import org.wpilib.epilogue.Logged;
 import org.wpilib.framework.OpModeRobot;
-import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.system.DataLogManager;
 import org.wpilib.system.Notifier;
 import first.robot.constants.SimulationConstants;
@@ -22,8 +20,6 @@ import yams.core.motorcontrollers.simulation.BatterySim;
 @Logged
 public class Robot extends OpModeRobot {
   // triggers
-  SimTrigger sendPacket = new SimTrigger(false, "Send Packet");
-  Trigger sendPacketTrigger = new Trigger(sendPacket.call());
   // tweakables
   SimulationTweakable simulationTweakable;
   InputTweakable inputTweakable;

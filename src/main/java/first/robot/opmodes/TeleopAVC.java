@@ -12,16 +12,15 @@ import org.wpilib.opmode.Teleop;
 import first.robot.CommandFactory;
 import first.robot.Robot;
 import first.robot.Packets;
-import first.robot.tweakable.InputTweakable;
 import yams.commands3.swerve.SwerveInputStream;
 
 @Teleop(name = "Angular Velocity Control")
-public class TeleopX extends PeriodicOpMode implements CommandFactory {
+public class TeleopAVC extends PeriodicOpMode implements CommandFactory {
   private final Robot robot;
   private final CommandXboxController driverXbox = new CommandXboxController(0);
   private final SwerveInputStream driveStream;
 
-  public TeleopX(Robot robot) {
+  public TeleopAVC(Robot robot) {
     XboxController hid = driverXbox.getController();
     driveStream = robot.swerveMechanism.motorDaemon
       .getInputStream(() -> -hid.getLeftY(), () -> -hid.getLeftX())

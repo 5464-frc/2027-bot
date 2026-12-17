@@ -1,14 +1,14 @@
 package first.robot.opmodes;
 
-import org.wpilib.opmode.Autonomous;
 import org.wpilib.opmode.PeriodicOpMode;
+import org.wpilib.opmode.Utility;
 import first.robot.Robot;
 
-@Autonomous
-public class AutonomousX extends PeriodicOpMode {
+@Utility(name = "Demo")
+public class UtilityDemo extends PeriodicOpMode {
   private final Robot robot;
 
-  public AutonomousX(Robot robot) {
+  public UtilityDemo(Robot robot) {
     this.robot = robot;
   }
 

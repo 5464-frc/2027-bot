@@ -1,15 +1,14 @@
 package first.robot;
 
-import org.wpilib.command3.Coroutine;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.geometry.Transform2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import first.robot.MotorDaemon.Packet;
-import yams.commands3.config.SwerveDriveConfig;
 import yams.commands3.swerve.SwerveDrive;
 
 public final class Packets {
-  public final static class Swerve {
+  private Packets() {
+  }
+
+  public static class Swerve {
     /**
      * Drive
      * contains ChassisVelocities for the swerve drive
