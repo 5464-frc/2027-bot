@@ -1,13 +1,11 @@
 package first.robot;
 
-import java.net.Authenticator.RequestorType;
 import java.util.Collections;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Coroutine;
 import org.wpilib.command3.Mechanism;
-import org.wpilib.hardware.hal.HALUtil;
 
 /**
  * work around to having to deal with lambda expressions <br>

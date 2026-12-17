@@ -4,11 +4,11 @@ import org.wpilib.opmode.PeriodicOpMode;
 import org.wpilib.opmode.Utility;
 import first.robot.Robot;
 
-@Utility
-public class UtilityX extends PeriodicOpMode {
+@Utility(name = "Demo")
+public class UtilityDemo extends PeriodicOpMode {
   private final Robot robot;
 
-  public UtilityX(Robot robot) {
+  public UtilityDemo(Robot robot) {
     this.robot = robot;
   }
 
