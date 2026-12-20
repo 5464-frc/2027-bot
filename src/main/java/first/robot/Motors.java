@@ -15,6 +15,7 @@ import yams.commands3.config.SmartMotorControllerConfig;
 import yams.commands3.config.SwerveDriveConfig;
 import yams.commands3.swerve.SwerveDrive;
 import yams.commands3.swerve.SwerveInputStream;
+import yams.core.motorcontrollers.SmartMotorController;
 import yams.core.telemetry.enums.TelemetryVerbosity;
 
 /**
@@ -22,6 +23,9 @@ import yams.core.telemetry.enums.TelemetryVerbosity;
  * Motors
  */
 public final class Motors {
+  /**
+   * Constructs a new motors instance.
+   */
   private Motors() {
   }
 
@@ -32,6 +36,12 @@ public final class Motors {
     private Mechanism mechanism;
     ServeMotor serveRequests;
 
+    /**
+     * Constructs a new swerve instance with the specified parameters.
+     *
+     * @param m the m parameter
+     * @param configPath file path
+     */
     public Swerve(Mechanism m, String configPath) {
       mechanism = m;
       swerveConfig = new SwerveDriveConfig()
@@ -82,10 +92,16 @@ public final class Motors {
       handlePacket(serveRequests.getRequest());
     }
 
+    /**
+     * Periodics.
+     */
     public void periodic() {
       handlePacket(new Packets.Swerve.Periodic());
     }
 
+    /**
+     * Iterates.
+     */
     public void iterate() {
       handlePacket(new Packets.Swerve.Iterate());
     }
@@ -98,5 +114,80 @@ public final class Motors {
     public SwerveInputStream getInputStream(DoubleSupplier x, DoubleSupplier y) {
       return SwerveInputStream.of(yagslDrive, x, y);
     }
+  }
+
+  public static abstract class YAMS<E> extends MotorDaemon<E> implements CommandFactory {
+    private Mechanism mechanism;
+    private SmartMotorController motorController;
+    private SmartMotorControllerConfig motorControllerConfig;
+    ServeMotor serveRequests;
+    private E yamsDevice;
+
+    /**
+     * constructs E from given motor controller / config.
+     *
+     * @return the resulting e
+     */
+    protected abstract E constructMechanism();
+
+    /**
+     * Constructs a new yams instance with the specified parameters.
+     *
+     * @param m the mechanism
+     * @param mC motor controller
+     * @param mCC motor controller config
+     */
+    YAMS(Mechanism m, SmartMotorController mC, SmartMotorControllerConfig mCC) {
+      mechanism = m;
+      motorController = mC;
+      motorControllerConfig = mCC;
+      yamsDevice = constructMechanism();
+    }
+
+    /**
+     * @param p
+     * directly executes the given packet, no daemon
+     */
+    public void handlePacket(Packet<E> p) {
+      if (p != null && yamsDevice != null) {
+        p.execute(constructMechanism());
+      }
+    }
+
+    /**
+     * returns command name
+     *
+     * @return the resulting string
+     */
+    @Override
+    abstract public String commandName();
+
+    /**
+     * can't be empty set if default command
+     *
+     * @return set containing mechanisms
+     */
+    @Override
+    abstract public Set<Mechanism> commandRequired();
+
+    /**
+     * function to be run when command called
+     *
+     * @param coroutine coroutine
+     */
+    @Override
+    public void commandRun(Coroutine coroutine) {
+      handlePacket(serveRequests.getRequest());
+    }
+
+    /**
+     * periodic -- 20ms
+     */
+    public abstract void periodic();
+
+    /**
+     * iteration -- 1ms (ideally)
+     */
+    public abstract void iterate();
   }
 }
