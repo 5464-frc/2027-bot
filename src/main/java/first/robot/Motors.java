@@ -117,11 +117,11 @@ public final class Motors {
   }
 
   public static abstract class YAMS<E> extends MotorDaemon<E> implements CommandFactory {
-    private Mechanism mechanism;
-    private SmartMotorController motorController;
-    private SmartMotorControllerConfig motorControllerConfig;
-    ServeMotor serveRequests;
-    private E yamsDevice;
+    public ServeMotor serveRequests;
+    protected Mechanism mechanism;
+    protected SmartMotorController motorController;
+    protected SmartMotorControllerConfig motorControllerConfig;
+    protected E yamsDevice;
 
     /**
      * constructs E from given motor controller / config.
@@ -129,20 +129,6 @@ public final class Motors {
      * @return the resulting e
      */
     protected abstract E constructMechanism();
-
-    /**
-     * Constructs a new yams instance with the specified parameters.
-     *
-     * @param m the mechanism
-     * @param mC motor controller
-     * @param mCC motor controller config
-     */
-    YAMS(Mechanism m, SmartMotorController mC, SmartMotorControllerConfig mCC) {
-      mechanism = m;
-      motorController = mC;
-      motorControllerConfig = mCC;
-      yamsDevice = constructMechanism();
-    }
 
     /**
      * @param p
