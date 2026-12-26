@@ -7,6 +7,7 @@ import org.wpilib.command3.Coroutine;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.system.Filesystem;
 import first.robot.constants.SimulationConstants;
@@ -15,6 +16,7 @@ import yams.commands3.config.SmartMotorControllerConfig;
 import yams.commands3.config.SwerveDriveConfig;
 import yams.commands3.swerve.SwerveDrive;
 import yams.commands3.swerve.SwerveInputStream;
+import yams.core.motorcontrollers.SmartMotorController;
 import yams.core.telemetry.enums.TelemetryVerbosity;
 
 /**
@@ -22,6 +24,9 @@ import yams.core.telemetry.enums.TelemetryVerbosity;
  * Motors
  */
 public final class Motors {
+  /**
+   * Constructs a new motors instance.
+   */
   private Motors() {
   }
 
@@ -32,6 +37,12 @@ public final class Motors {
     private Mechanism mechanism;
     ServeMotor serveRequests;
 
+    /**
+     * Constructs a new swerve instance with the specified parameters.
+     *
+     * @param m the m parameter
+     * @param configPath file path
+     */
     public Swerve(Mechanism m, String configPath) {
       mechanism = m;
       swerveConfig = new SwerveDriveConfig()
@@ -43,6 +54,14 @@ public final class Motors {
       motorConfig = new SmartMotorControllerConfig(mechanism).withSimulationPeriod(SimulationConstants.SIMULATION_PERIOD);
       serveRequests = new ServeMotor();
       yagslDrive = SwerveParser.createSwerveDrive(new File(Filesystem.getDeployDirectory(), configPath), swerveConfig, motorConfig);
+    }
+
+    public Pose2d position() {
+      return Robot.isSimulation() ? yagslDrive.getPose() : yagslDrive.getSimPose();
+    }
+
+    public void addVisionMeasurements(Pose2d pos, double timestamp) {
+      yagslDrive.addVisionMeasurement(pos, timestamp);
     }
 
     /**
@@ -82,10 +101,16 @@ public final class Motors {
       handlePacket(serveRequests.getRequest());
     }
 
+    /**
+     * Periodics.
+     */
     public void periodic() {
       handlePacket(new Packets.Swerve.Periodic());
     }
 
+    /**
+     * Iterates.
+     */
     public void iterate() {
       handlePacket(new Packets.Swerve.Iterate());
     }
@@ -98,5 +123,66 @@ public final class Motors {
     public SwerveInputStream getInputStream(DoubleSupplier x, DoubleSupplier y) {
       return SwerveInputStream.of(yagslDrive, x, y);
     }
+  }
+
+  public static abstract class YAMS<E> extends MotorDaemon<E> implements CommandFactory {
+    public ServeMotor serveRequests;
+    protected Mechanism mechanism;
+    protected SmartMotorController motorController;
+    protected SmartMotorControllerConfig motorControllerConfig;
+    protected E yamsDevice;
+
+    /**
+     * constructs E from given motor controller / config.
+     *
+     * @return the resulting e
+     */
+    protected abstract E constructMechanism();
+
+    /**
+     * @param p
+     * directly executes the given packet, no daemon
+     */
+    public void handlePacket(Packet<E> p) {
+      if (p != null && yamsDevice != null) {
+        p.execute(constructMechanism());
+      }
+    }
+
+    /**
+     * returns command name
+     *
+     * @return the resulting string
+     */
+    @Override
+    abstract public String commandName();
+
+    /**
+     * can't be empty set if default command
+     *
+     * @return set containing mechanisms
+     */
+    @Override
+    abstract public Set<Mechanism> commandRequired();
+
+    /**
+     * function to be run when command called
+     *
+     * @param coroutine coroutine
+     */
+    @Override
+    public void commandRun(Coroutine coroutine) {
+      handlePacket(serveRequests.getRequest());
+    }
+
+    /**
+     * periodic -- 20ms
+     */
+    public abstract void periodic();
+
+    /**
+     * iteration -- 1ms (ideally)
+     */
+    public abstract void iterate();
   }
 }
