@@ -7,6 +7,7 @@ import org.wpilib.command3.Coroutine;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.system.Filesystem;
 import first.robot.constants.SimulationConstants;
@@ -53,6 +54,14 @@ public final class Motors {
       motorConfig = new SmartMotorControllerConfig(mechanism).withSimulationPeriod(SimulationConstants.SIMULATION_PERIOD);
       serveRequests = new ServeMotor();
       yagslDrive = SwerveParser.createSwerveDrive(new File(Filesystem.getDeployDirectory(), configPath), swerveConfig, motorConfig);
+    }
+
+    public Pose2d position() {
+      return Robot.isSimulation() ? yagslDrive.getPose() : yagslDrive.getSimPose();
+    }
+
+    public void addVisionMeasurements(Pose2d pos, double timestamp) {
+      yagslDrive.addVisionMeasurement(pos, timestamp);
     }
 
     /**
